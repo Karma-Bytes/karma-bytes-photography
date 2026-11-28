@@ -1,0 +1,407 @@
+:root {
+  --bg-beige: #f5f5dc;
+  --accent-peach: #e6b89c;
+  --btn-sage: #7ba69c;
+  --text-dark: #2a221b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Helvetica, Arial, sans-serif;
+  background-color: var(--bg-beige);
+  color: var(--text-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Cabin Room Layout */
+.cabin-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+.bookshelf-wall {
+  flex-grow: 1;
+  max-width: 900px;
+  margin: 0 2rem;
+}
+
+.bookshelf {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 15px;
+  border-bottom: 20px solid var(--accent-peach);
+  padding: 20px;
+}
+
+/* Wicker Basket & Lever Stations */
+.basket-station, .lever-station {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wicker-basket, .lever-mechanism {
+  padding: 20px;
+  border: 3px solid var(--accent-peach);
+  background-color: var(--bg-beige);
+  cursor: pointer;
+  text-align: center;
+}
+
+.basket-ribbon, .silver-plate {
+  font-weight: bold;
+}
+
+.lever-handle {
+  display: block;
+  width: 14px;
+  height: 60px;
+  background: linear-gradient(90deg, #7ba69c, #e6b89c);
+  margin: 10px auto 0;
+  border-radius: 4px;
+}
+
+/* Book Spines */
+.book-spine {
+  width: 52px;
+  height: 330px;
+  border-radius: 4px 4px 0 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  box-shadow: inset 4px 0 8px rgba(255, 255, 255, 0.25), inset -4px 0 8px rgba(0, 0, 0, 0.6);
+  transition: transform 0.3s ease;
+  user-select: none;
+}
+
+.book-spine:hover {
+  transform: translateY(-18px);
+}
+
+.spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-weight: bold;
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+/* Lock Icons */
+.lock-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: #cfcfcf;
+  transition: fill 0.2s ease;
+}
+
+.lock-icon:hover svg {
+  fill: #ffffff;
+}
+
+/* Velvet Spine Colors */
+.bg-dark-green { background-color: #1b3b22; }
+.bg-burgundy { background-color: #581825; }
+.bg-orange-rust { background-color: #a04015; }
+.bg-dark-purple { background-color: #38233c; }
+.bg-bark-brown { background-color: #4a2f1d; }
+.bg-indigo { background-color: #212942; }
+.book-wood-mode { background-color: #5c4033; }
+
+/* Full Screen Album View (Coffee Table) */
+.album-container {
+  display: none;
+  background-color: var(--bg-beige);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 2rem;
+}
+
+.album-container.active {
+  display: flex;
+}
+
+/* Coffee Table Remote Control */
+.coffee-table-remote {
+  width: 130px;
+  background: #2b1810;
+  border: 3px solid var(--accent-peach);
+  border-radius: 12px;
+  padding: 20px 12px;
+  box-shadow: 12px 12px 24px rgba(0,0,0,0.6), inset 2px 2px 4px rgba(255,255,255,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 110;
+}
+
+.remote-label {
+  display: block;
+  color: #cfcfcf;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.remote-btn {
+  background: var(--btn-sage);
+  color: #000;
+  border: 2px solid var(--accent-peach);
+  font-weight: bold;
+  font-family: Helvetica, Arial, sans-serif;
+  padding: 12px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.remote-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.6);
+}
+
+.remote-divider {
+  height: 2px;
+  background: var(--accent-peach);
+  opacity: 0.5;
+  margin: 4px 0;
+}
+
+.density-control-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.density-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background: var(--bg-beige);
+  border: 2px solid var(--accent-peach);
+  border-radius: 6px;
+  flex-direction: column;
+  z-index: 50;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.density-dropdown.open {
+  display: flex;
+}
+
+.density-opt {
+  background: var(--bg-beige);
+  color: var(--text-dark);
+  border: none;
+  padding: 10px 0;
+  cursor: pointer;
+  border-bottom: 1px solid var(--accent-peach);
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: bold;
+  text-align: center;
+}
+
+.density-opt:last-child {
+  border-bottom: none;
+}
+
+/* Flipbook Core */
+.flipbook-wrapper {
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Update Grid to contain photos cleanly */
+.gallery-grid-canvas {
+  display: grid;
+  gap: 16px;
+  height: 100%;
+  padding: 40px 24px 24px 24px;
+  position: relative;
+  background-color: #f5f5dc;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54.627 0l.83.83c8.256 8.255 8.256 21.642 0 29.897L40 46.182V60h-5.455V43.92L49.182 29.3c5.244-5.244 5.244-13.746 0-18.99l-.83-.831-.831.83C42.277 15.553 33.775 15.553 28.53 10.31L13.92 25.455H0v-5.454h13.818L29.273 5.373c8.255-8.256 21.642-8.256 29.897 0l-.83.83-.83-.83c-8.256-8.256-21.642-8.256-29.897 0l-14.637 14.636h-5.455v5.455h11.92l14.636 14.636c5.245 5.245 13.747 5.245 18.991 0l.831-.83.83.831z' fill='%237ba69c' fill-opacity='0.18' fill-rule='evenodd'/%3E%3C/svg%3E");
+  border: 6px solid #e6b89c;
+  border-radius: 4px;
+}
+
+.density-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.density-2 { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+.density-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.density-8 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
+
+.photo-wrapper {
+  position: relative;
+  background: #ffffff;
+  padding: 10px;
+  border: 3px dotted #e6b89c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.photo-item {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background-color: #e3dccf;
+}
+
+/* Gold Foil Corner Tabs */
+.photo-corner-bl, .photo-corner-br {
+  position: absolute;
+  bottom: -6px;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.photo-corner-bl {
+  left: -6px;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.photo-corner-br {
+  right: -6px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* Deep Green Fern Theme & Rust Border for Random Album */
+.theme-random {
+  background-color: #1b3b22;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54.627 0l.83.83c8.256 8.255 8.256 21.642 0 29.897L40 46.182V60h-5.455V43.92L49.182 29.3c5.244-5.244 5.244-13.746 0-18.99l-.83-.831-.831.83C42.277 15.553 33.775 15.553 28.53 10.31L13.92 25.455H0v-5.454h13.818L29.273 5.373c8.255-8.256 21.642-8.256 29.897 0l-.83.83-.83-.83c-8.256-8.256-21.642-8.256-29.897 0l-14.637 14.636h-5.455v5.455h11.92l14.636 14.636c5.245 5.245 13.747 5.245 18.991 0l.831-.83.83.831z' fill='%232d5a36' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+  border-color: #a04015;
+}
+
+.theme-random .photo-wrapper {
+  border-color: #a04015;
+}
+
+/* Photo Action Bubbles */
+.photo-actions-tray {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+.action-bubble-btn {
+  background: rgba(245, 245, 220, 0.85);
+  border: 2px solid #e6b89c;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+.action-bubble-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Toasts */
+.toast-shelf {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+.toast-popup-node {
+  background: var(--bg-beige);
+  color: var(--text-dark);
+  border: 2px solid var(--accent-peach);
+  padding: 10px 16px;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  white-space: nowrap;
+}
+
+.toast-popup-node.show {
+  opacity: 1;
+}
+
+/* Shake Animation */
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px) rotate(-1deg); }
+  50% { transform: translateX(4px) rotate(1deg); }
+  75% { transform: translateX(-4px) rotate(-1deg); }
+  100% { transform: translateX(0); }
+}
+
+.shelf-shaking {
+  animation: shake 0.3s infinite;
+}
+/* --- Custom Cartoon Hand Cursor System --- */
+body, html {
+  /* Hide the default system pointer arrow over the entire app view */
+  cursor: none !important; 
+}
+
+/* Ensure standard clickable elements don't show the default hand icon either */
+a, button, [role="button"], .book-spine, .lock-icon, #wickerBasket, #surpriseLever {
+  cursor: none !important;
+}
+
+#cartoonHandFollower {
+  position: fixed;
+  width: 65px;      /* Large lifelike scale size */
+  height: 65px;
+  pointer-events: none; /* Let clicks pass right through the hand image to your buttons */
+  z-index: 99999;       /* Float above all layers and books */
+  opacity: 0;           /* Hidden by default until cursor moves */
+  transform: translate(-50%, -50%) scale(0.9);
+  transition: opacity 0.25s ease, transform 0.15s ease;
+}
+
+/* Semi-transparent visibility state while cursor tracking is active */
+#cartoonHandFollower.visible {
+  opacity: 0.65;        /* Softly transparent so it doesn't block your stunning photos */
+  transform: translate(-50%, -50%) scale(1);
+}

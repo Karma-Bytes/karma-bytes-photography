@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Photo Arranger</title>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<style>
+	body {
+		background-color: #f5f5dc;
+		font-family: Helvetica, Arial, sans-serif;
+		color: #333;
+		padding: 20px;
+	}
+	.container {
+		max-width: 800px;
+		margin: 0 auto;
+	}
+	#photo-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 15px;
+		margin-top: 20px;
+		padding-bottom: 20px;
+	}
+	.photo-item {
+		background-color: #fff;
+		border: 2px solid #e6b89c;
+		padding: 10px;
+		cursor: grab;
+		text-align: center;
+	}
+	.photo-item:active {
+		cursor: grabbing;
+	}
+	.photo-item img {
+		max-width: 100%;
+		height: auto;
+		pointer-events: none;
+	}
+	.btn {
+		background-color: #7ba69c;
+		color: #fff;
+		border: none;
+		padding: 15px 30px;
+		font-size: 16px;
+		cursor: pointer;
+		font-family: Helvetica, Arial, sans-serif;
+	}
+	.instructions {
+		background-color: #fff;
+		border: 2px solid #e6b89c;
+		padding: 15px;
+		margin-bottom: 20px;
+	}
+</style>
+</head>
+<body>
+
+<div class="container">
+	<div class="instructions">
+		<h3>1. Select Photos</h3>
+		<input type="file" id="file-input" multiple accept="image/*">
+    
+		<h3>2. Drag and drop to arrange</h3>
+    
+		<h3>3. Save order</h3>
+		<button class="btn" id="download-json">Download JSON</button>
+	</div>
+
+	<div id="photo-grid"></div>
+</div>
+
+<script>
+	const grid = document.getElementById('photo-grid');
+	const fileInput = document.getElementById('file-input');
+	const downloadBtn = document.getElementById('download-json');
+	let loadedPhotos = [];
+
+	new Sortable(grid, {
+		animation: 150,
+		ghostClass: 'sortable-ghost'
+	});
+
+	fileInput.addEventListener('change', (event) => {
+		const files = Array.from(event.target.files);
+    
+		files.forEach(file => {
+			const id = file.name;
+			if(loadedPhotos.includes(id)) return;
+			loadedPhotos.push(id);
+
+			const div = document.createElement('div');
+			div.className = 'photo-item';
+			div.setAttribute('data-id', id);
+      
+			const img = document.createElement('img');
+			img.src = URL.createObjectURL(file);
+      
+			const p = document.createElement('p');
+			p.textContent = id;
+			p.style.wordBreak = 'break-all';
+      
+			div.appendChild(img);
+			div.appendChild(p);
+			grid.appendChild(div);
+		});
+	});
+
+	downloadBtn.addEventListener('click', () => {
+		const items = grid.querySelectorAll('.photo-item');
+		const currentOrder = Array.from(items).map(item => item.getAttribute('data-id'));
+    
+		const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentOrder));
+		const anchor = document.createElement('a');
+		anchor.setAttribute("href", dataStr);
+		anchor.setAttribute("download", "photos.json");
+		document.body.appendChild(anchor);
+		anchor.click();
+		anchor.remove();
+	});
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karma Bytes Photography</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
+</head>
+<body>
+
+  <!-- Cabin View: Room, Shelf, Basket, Lever -->
+  <main id="cabinView" class="cabin-container" aria-hidden="false">
+    <aside class="basket-station">
+      <div id="wickerBasket" class="wicker-basket" role="button" tabindex="0">
+        <span class="basket-ribbon" id="basketCounter">Gift Shop (0)</span>
+      </div>
+    </aside>
+
+    <section class="bookshelf-wall">
+      <div class="bookshelf" id="mainShelf"></div>
+    </section>
+
+    <aside class="lever-station">
+      <div id="surpriseLever" class="lever-mechanism" role="button" tabindex="0">
+        <span class="silver-plate">Surprise Me</span>
+        <span class="lever-handle"></span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Album View: Full Screen Flipbook Mode -->
+  <section id="bookCanvasLayer" class="album-container" aria-hidden="true">
+    
+    <!-- Coffee Table Remote Control -->
+    <aside class="coffee-table-remote">
+      <div class="remote-plate">
+        <span class="remote-label">Controls</span>
+        
+        <button id="btnCloseBook" class="remote-btn" aria-label="Close album and return to shelf">Shelf</button>
+        <button id="btnReturnTOC" class="remote-btn" aria-label="Return to Index">Index</button>
+        <button id="btnJustLetMe" class="remote-btn" aria-label="Go straight to gallery">Browse</button>
+        
+        <div class="remote-divider"></div>
+        
+        <div class="density-control-wrapper">
+          <button id="btnDensityToggle" class="remote-btn" aria-label="Change photo density">
+            Pages: <span id="densityDisplay">4</span>
+          </button>
+          <div id="densitySelectorBox" class="density-dropdown">
+            <button class="density-opt" data-val="1">1 per page</button>
+            <button class="density-opt" data-val="2">2 per page</button>
+            <button class="density-opt" data-val="4">4 per page</button>
+            <button class="density-opt" data-val="8">8 per page</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Flipbook Canvas -->
+    <div id="flipbook-viewport" class="flipbook-wrapper"></div>
+  </section>
+
+  <!-- Centralized Toast Manager -->
+  <div id="toastEngineRoot" class="toast-shelf" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+
+
+</body>
+</html>
