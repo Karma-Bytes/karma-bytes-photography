@@ -5,19 +5,19 @@
 
 // --- Subject Albums & Palette Mapping Configuration Models ---
 const SUBJECT_ALBUMS = [
-  { id: "birds", title: "Birds", color: "bg-dark-green" },
-  { id: "bees", title: "Bees", color: "bg-burgundy" },
-  { id: "flowers", title: "Flowers", color: "bg-orange-rust" },
-  { id: "trees", title: "Trees", color: "bg-dark-purple" },
-  { id: "deer", title: "Deer", color: "bg-bark-brown" },
-  { id: "creepy_crawlers", title: "Creepy Crawlers", color: "bg-indigo" },
-  { id: "fungi", title: "Fungi", color: "bg-dark-green" },
-  { id: "funny", title: "Funny", color: "bg-burgundy" },
-  { id: "random", title: "Random", color: "bg-orange-rust" },
-  { id: "landscapes", title: "Landscapes", color: "bg-dark-purple" },
-  { id: "skyscapes", title: "Skyscapes", color: "bg-bark-brown" },
-  { id: "food", title: "Food", color: "bg-indigo" },
-  { id: "action", title: "Action", color: "bg-dark-green" }
+  { id: "birds", title: "Birds", color: "bg-dark-green", subtitle: "Feathers, perches, and the space between songs", note: "The ones who stayed long enough to be seen." },
+  { id: "bees", title: "Bees", color: "bg-burgundy", subtitle: "Close work among the blossoms", note: "A look at the busy part of the garden." },
+  { id: "flowers", title: "Flowers", color: "bg-orange-rust", subtitle: "Color from the garden and the roadside", note: "Blooms worth stopping for." },
+  { id: "trees", title: "Trees", color: "bg-dark-purple", subtitle: "Trunks, canopy, and standing still", note: "From the bark underfoot to the branches overhead." },
+  { id: "deer", title: "Deer", color: "bg-bark-brown", subtitle: "Quiet meetings in the field", note: "Encounters that lasted a breath." },
+  { id: "creepy_crawlers", title: "Creepy Crawlers", color: "bg-indigo", subtitle: "Small lives, seen up close", note: "The neighbors most people walk past." },
+  { id: "fungi", title: "Fungi", color: "bg-dark-green", subtitle: "What comes up after the rain", note: "Caps, gills, and the forest floor." },
+  { id: "funny", title: "Funny", color: "bg-burgundy", subtitle: "The frames that made me laugh", note: "Saved because they still do." },
+  { id: "random", title: "Random", color: "bg-orange-rust", subtitle: "Pictures still looking for their shelf", note: "A home for the photographs that do not fit one subject." },
+  { id: "landscapes", title: "Landscapes", color: "bg-dark-purple", subtitle: "Land, water, and the long horizon", note: "Places taken in from a little farther back." },
+  { id: "skyscapes", title: "Skyscapes", color: "bg-bark-brown", subtitle: "Weather, light, and open air", note: "Whatever the sky was doing that day." },
+  { id: "food", title: "Food", color: "bg-indigo", subtitle: "Meals worth keeping", note: "Plates, markets, and the table between them." },
+  { id: "action", title: "Action", color: "bg-dark-green", subtitle: "Motion, held for a moment", note: "The second before everything moved on." }
 ];
 
 // Photos come from photos.json, which lists the files inside each album folder.
@@ -247,7 +247,7 @@ function openAlbumCanvas(albumId, isRandomizedMix = false) {
   const pool = isRandomizedMix
     ? Object.values(PHOTO_LIBRARY).flat()
     : (PHOTO_LIBRARY[targetConfig.id] || []);
-  announce(`${isRandomizedMix ? 'Surprise mix' : targetConfig.title} open, ${pool.length} photo${pool.length === 1 ? '' : 's'}. Use the previous and next buttons to turn pages.`);
+  announce(`${isRandomizedMix ? 'Surprise mix' : targetConfig.title} open, ${pool.length} photo${pool.length === 1 ? '' : 's'}. The introduction is showing. Use the previous and next buttons to turn pages, or Browse to open the photographs.`);
   
   setTimeout(() => {
     const closeBtn = document.getElementById('btnCloseBook');
@@ -304,10 +304,25 @@ function buildFlipbookPagesDOM(albumConfig, isRandomizedMix) {
     return;
   }
 
-  // Cover Page
+  const introTitle = isRandomizedMix ? 'Surprise Me' : albumConfig.title;
+  const introSubtitle = isRandomizedMix ? 'A shuffle from every open album' : (albumConfig.subtitle || '');
+  const introNote = isRandomizedMix
+    ? 'Locked albums stay on the shelf. Everything else is mixed in.'
+    : (albumConfig.note || '');
+  const photoLabel = `${photoSourcePool.length} photograph${photoSourcePool.length === 1 ? '' : 's'}`;
+
   const coverLeft = document.createElement('div');
   coverLeft.className = `page-surface ${albumConfig.color}`;
-  coverLeft.innerHTML = `<h1 class="album-cover-title">${escapeHtml(isRandomizedMix ? 'Surprise Portfolio' : albumConfig.title)}</h1>`;
+  coverLeft.innerHTML = `
+    <div class="intro-page">
+      <p class="intro-kicker">Karma Bytes Photography</p>
+      <h1 class="intro-title">${escapeHtml(introTitle)}</h1>
+      <p class="intro-subtitle">${escapeHtml(introSubtitle)}</p>
+      <div class="intro-rule" aria-hidden="true"></div>
+      <p class="intro-count">${escapeHtml(photoLabel)}</p>
+      <p class="intro-note">${escapeHtml(introNote)}</p>
+    </div>
+  `;
   fNode.appendChild(coverLeft);
 
   // Table of Contents (Index Inventory Page)
@@ -400,11 +415,6 @@ function initializeStPageFlipEngine(albumConfig) {
     mobileScrollSupport: false
   });
 
-  pageFlipInstance.on('init', () => {
-    if (pageFlipInstance && pageFlipInstance.getPageCount() > 2) {
-      pageFlipInstance.turnToPage(2);
-    }
-  });
   pageFlipInstance.loadFromHTML(document.querySelectorAll('#nativeFlipbookNode .page-surface'));
 
   // Shared Index Navigation Router Mapping

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Karma Bytes Photography</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 </head>
 <body>
@@ -22,7 +22,10 @@
       </aside>
 
       <section class="bookshelf-wall" aria-labelledby="shelfHeading">
-        <div class="bookshelf" id="mainShelf"></div>
+        <div class="mantel">
+          <div class="bookshelf" id="mainShelf"></div>
+          <div class="mantel-board" aria-hidden="true"></div>
+        </div>
       </section>
 
       <aside class="lever-station">
@@ -97,7 +100,7 @@
   <!-- Centralized Toast Manager -->
   <div id="toastEngineRoot" class="toast-shelf" aria-live="polite"></div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 
 </body>
 </html>
