@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Karma Bytes Photography</title>
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=15" />
   <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 </head>
 <body>
@@ -12,9 +12,11 @@
 
   <!-- Cabin View: Room, Shelf, Basket, Lever -->
   <main id="cabinView" class="cabin-container">
-    <h1 id="shelfHeading" class="site-title">Karma Bytes Photography</h1>
-    <p id="shelfStatus" class="visually-hidden" role="status">Loading photos.</p>
-    <div class="room">
+    <div class="mantel-scene">
+      <img class="mantel-photo" src="mantel.jpg" alt="">
+      <h1 id="shelfHeading" class="visually-hidden">Karma Bytes Photography</h1>
+      <p id="shelfStatus" class="visually-hidden" role="status">Loading photos.</p>
+      <div class="room">
       <aside class="basket-station">
         <div id="wickerBasket" class="wicker-basket" role="button" tabindex="0">
           <span class="basket-ribbon" id="basketCounter">Gift Shop (0)</span>
@@ -34,6 +36,7 @@
           <span class="lever-handle" aria-hidden="true"></span>
         </div>
       </aside>
+    </div>
     </div>
   </main>
 
