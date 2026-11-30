@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Karma Bytes Photography</title>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 </head>
 <body>
@@ -88,9 +88,15 @@
 
   <dialog id="basketDialog" aria-labelledby="basketTitle">
     <h2 id="basketTitle">Gift shop basket</h2>
+    <p id="basketStatus" class="visually-hidden" role="status"></p>
     <p id="basketEmpty">Your basket is empty. Open an album and use the plus button on a photo.</p>
-    <ul id="basketList"></ul>
-    <p>These selections stay on this computer. Online checkout is not connected yet.</p>
+    <ul id="basketList" class="cart-list"></ul>
+    <div id="basketClearChoice" class="cart-choice cart-clear-choice" hidden>
+      <p>Move every photo in the basket to favorites, or delete them all?</p>
+      <button type="button" id="btnMoveAllFavs">Move all to favorites</button>
+      <button type="button" id="btnDeleteAll">No thanks, just delete</button>
+    </div>
+    <p class="basket-note">These selections stay on this computer. Online checkout is not connected yet.</p>
     <div class="dialog-actions">
       <button type="button" id="btnClearBasket">Clear basket</button>
       <button type="button" id="btnCloseBasket">Close</button>
@@ -100,7 +106,7 @@
   <!-- Centralized Toast Manager -->
   <div id="toastEngineRoot" class="toast-shelf" aria-live="polite"></div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 
 </body>
 </html>

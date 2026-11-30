@@ -575,24 +575,86 @@ function executeSurpriseRandomizerDistribution() {
 
 // --- Wicker Basket Shop Router Execution Core Hooks ---
 function navigateToExternalPrintShop() {
+  renderBasket();
   const dialog = document.getElementById('basketDialog');
-  const list = document.getElementById('basketList');
-  const emptyNote = document.getElementById('basketEmpty');
-  if (!dialog || !list) return;
-
-  list.innerHTML = '';
-  const photos = findPhotosByIds(globalCart);
-  photos.forEach(photo => {
-    const item = document.createElement('li');
-    item.textContent = photo.caption;
-    list.appendChild(item);
-  });
-  if (emptyNote) emptyNote.hidden = photos.length > 0;
-  list.hidden = photos.length === 0;
-
-  if (typeof dialog.showModal === 'function') {
+  if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
     dialog.showModal();
   }
+}
+
+function basketStatus(message) {
+  const status = document.getElementById('basketStatus');
+  if (!status) return;
+  status.textContent = '';
+  window.setTimeout(() => {
+    status.textContent = message;
+  }, 30);
+}
+
+function renderBasket() {
+  const list = document.getElementById('basketList');
+  const emptyNote = document.getElementById('basketEmpty');
+  const clearChoice = document.getElementById('basketClearChoice');
+  const clearBtn = document.getElementById('btnClearBasket');
+  if (!list) return;
+
+  const known = findPhotosByIds(globalCart);
+  const byId = new Map(known.map(photo => [photo.id, photo]));
+  const photos = globalCart.map(id => byId.get(id) || {
+    id,
+    url: '',
+    caption: 'A photo that is no longer in an album'
+  });
+
+  list.innerHTML = '';
+  photos.forEach(photo => {
+    const alreadyFav = globalFavs.includes(photo.id);
+    const item = document.createElement('li');
+    item.className = 'cart-item';
+    item.innerHTML = `
+      ${photo.url
+        ? `<img src="${escapeHtml(photo.url)}" alt="">`
+        : `<div class="cart-missing" aria-hidden="true"></div>`}
+      <div class="cart-copy">
+        <p class="cart-caption">${escapeHtml(photo.caption)}</p>
+        <button type="button" class="cart-remove" data-id="${escapeHtml(photo.id)}">Remove</button>
+        <div class="cart-choice" hidden>
+          <p>${alreadyFav
+            ? 'This photo is already a favorite. Keep it there, or just delete it?'
+            : 'Move this photo to favorites?'}</p>
+          <button type="button" class="cart-move" data-id="${escapeHtml(photo.id)}">${alreadyFav ? 'Keep in favorites' : 'Move to favorites'}</button>
+          <button type="button" class="cart-delete" data-id="${escapeHtml(photo.id)}">No thanks, just delete</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+
+  const hasItems = photos.length > 0;
+  if (emptyNote) emptyNote.hidden = hasItems;
+  list.hidden = !hasItems;
+  if (clearBtn) clearBtn.hidden = !hasItems;
+  if (!hasItems && clearChoice) clearChoice.hidden = true;
+}
+
+function rememberFavorite(photoId) {
+  if (!globalFavs.includes(photoId)) {
+    globalFavs.push(photoId);
+    localStorage.setItem('photo_gallery_favs', JSON.stringify(globalFavs));
+  }
+  document.querySelectorAll('.btn-heart-hook').forEach(btn => {
+    if (btn.dataset.id !== photoId) return;
+    btn.setAttribute('aria-pressed', 'true');
+    const icon = btn.querySelector('svg');
+    if (icon) icon.style.fill = '#9b1c1c';
+  });
+}
+
+function dropFromCart(photoId) {
+  globalCart = globalCart.filter(id => id !== photoId);
+  localStorage.setItem('photo_gallery_cart', JSON.stringify(globalCart));
+  updateBasketInterfaceGraphics();
+  renderBasket();
 }
 
 function findPhotosByIds(ids) {
@@ -744,19 +806,68 @@ function clearBasket() {
   globalCart = [];
   localStorage.setItem('photo_gallery_cart', JSON.stringify(globalCart));
   updateBasketInterfaceGraphics();
-  const list = document.getElementById('basketList');
-  const emptyNote = document.getElementById('basketEmpty');
-  if (list) {
-    list.innerHTML = '';
-    list.hidden = true;
-  }
-  if (emptyNote) emptyNote.hidden = false;
+  renderBasket();
 }
 
 const btnClearBasket = document.getElementById('btnClearBasket');
 const btnCloseBasket = document.getElementById('btnCloseBasket');
+const btnMoveAllFavs = document.getElementById('btnMoveAllFavs');
+const btnDeleteAll = document.getElementById('btnDeleteAll');
 const basketDialog = document.getElementById('basketDialog');
-if (btnClearBasket) btnClearBasket.addEventListener('click', clearBasket);
+const basketList = document.getElementById('basketList');
+const basketClearChoice = document.getElementById('basketClearChoice');
+
+if (basketList) {
+  basketList.addEventListener('click', (e) => {
+    const removeBtn = e.target.closest('.cart-remove');
+    if (removeBtn) {
+      const choice = removeBtn.parentElement.querySelector('.cart-choice');
+      removeBtn.hidden = true;
+      if (choice) {
+        choice.hidden = false;
+        const moveBtn = choice.querySelector('.cart-move');
+        if (moveBtn) moveBtn.focus();
+      }
+      basketStatus('Choose move to favorites, or delete this photo.');
+      return;
+    }
+
+    const moveBtn = e.target.closest('.cart-move');
+    if (moveBtn) {
+      rememberFavorite(moveBtn.dataset.id);
+      dropFromCart(moveBtn.dataset.id);
+      basketStatus('Moved to favorites and removed from the basket.');
+      return;
+    }
+
+    const deleteBtn = e.target.closest('.cart-delete');
+    if (deleteBtn) {
+      dropFromCart(deleteBtn.dataset.id);
+      basketStatus('Removed from the basket.');
+    }
+  });
+}
+
+if (btnClearBasket && basketClearChoice) {
+  btnClearBasket.addEventListener('click', () => {
+    basketClearChoice.hidden = false;
+    if (btnMoveAllFavs) btnMoveAllFavs.focus();
+    basketStatus('Move every photo to favorites, or delete them all.');
+  });
+}
+if (btnMoveAllFavs) {
+  btnMoveAllFavs.addEventListener('click', () => {
+    globalCart.forEach(rememberFavorite);
+    clearBasket();
+    basketStatus('Moved the basket to favorites.');
+  });
+}
+if (btnDeleteAll) {
+  btnDeleteAll.addEventListener('click', () => {
+    clearBasket();
+    basketStatus('Basket cleared.');
+  });
+}
 if (btnCloseBasket && basketDialog) {
   btnCloseBasket.addEventListener('click', () => basketDialog.close());
 }
