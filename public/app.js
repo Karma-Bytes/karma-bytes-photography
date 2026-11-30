@@ -394,6 +394,9 @@ function initializeStPageFlipEngine(albumConfig) {
     usePortrait: isPortrait, 
     flippingTime: 600,
     clickEventForward: true,
+    useMouseEvents: false,
+    showPageCorners: false,
+    disableFlipByClick: true,
     mobileScrollSupport: false
   });
 
