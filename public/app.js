@@ -10,7 +10,7 @@ const SUBJECT_ALBUMS = [
   { id: "flowers", title: "Flowers", color: "bg-orange-rust" },
   { id: "trees", title: "Trees", color: "bg-dark-purple" },
   { id: "deer", title: "Deer", color: "bg-bark-brown" },
-  { id: "crawlers", title: "Creepy Crawlers", color: "bg-indigo" },
+  { id: "creepy_crawlers", title: "Creepy Crawlers", color: "bg-indigo" },
   { id: "fungi", title: "Fungi", color: "bg-dark-green" },
   { id: "funny", title: "Funny", color: "bg-burgundy" },
   { id: "random", title: "Random", color: "bg-orange-rust" },
@@ -20,33 +20,51 @@ const SUBJECT_ALBUMS = [
   { id: "action", title: "Action", color: "bg-dark-green" }
 ];
 
-// --- Simulated Dynamic Photos Database with Variable Aspect Aspect Ratios ---
-// Ensures pictures fit into their frames naturally without crushing biographical properties
-const MOCK_PHOTOS_DB = {};
+// Photos come from photos.json, which lists the files inside each album folder.
+const PHOTO_LIBRARY = {};
 SUBJECT_ALBUMS.forEach(alb => {
-  MOCK_PHOTOS_DB[alb.id] = [];
-  for(let i = 1; i <= 16; i++) {
-    // Alternate random photo sizes to test tall (portrait), wide (landscape), and square layout frames
-    let aspectWidth = 600;
-    let aspectHeight = 450;
-    if (i % 3 === 0) { aspectWidth = 450; aspectHeight = 600; } // Tall
-    else if (i % 3 === 1) { aspectWidth = 500; aspectHeight = 500; } // Square
-
-    MOCK_PHOTOS_DB[alb.id].push({
-      id: `${alb.id}_ph_${i}`,
-      url: `https://picsum.photos{aspectWidth}/${aspectHeight}?random=${alb.id}_${i}`,
-      caption: `${alb.title} Capture Slide Specimen #${i}`,
-      width: aspectWidth,
-      height: aspectHeight
-    });
-  }
+  PHOTO_LIBRARY[alb.id] = [];
 });
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function readableCaption(filename) {
+  const withoutExt = filename.replace(/\.[^.]+$/, '');
+  const cleaned = withoutExt
+    .replace(/\s*\(Gallery 2560\)\s*/gi, ' ')
+    .replace(/[_~]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || 'Photograph';
+}
+
+async function loadPhotoCatalog() {
+  const response = await fetch('photos.json', { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error('Could not load photos.json');
+  }
+  const catalog = await response.json();
+  SUBJECT_ALBUMS.forEach(album => {
+    const files = Array.isArray(catalog[album.id]) ? catalog[album.id] : [];
+    PHOTO_LIBRARY[album.id] = files.map((filename, index) => ({
+      id: `${album.id}::${filename}`,
+      url: `${album.id}/${encodeURIComponent(filename)}`,
+      caption: `${album.title}: ${readableCaption(filename)}`,
+      filename
+    }));
+  });
+}
 
 // --- State Management Architecture Engine ---
 let globalCart = JSON.parse(localStorage.getItem('photo_gallery_cart')) || [];
 let globalFavs = JSON.parse(localStorage.getItem('photo_gallery_favs')) || [];
 let lockedAlbums = JSON.parse(localStorage.getItem('photo_gallery_locks')) || [];
-let userLoggedIn = false; 
 let pageFlipInstance = null;
 let currentActiveAlbum = null;
 let currentGridDensity = 4;
@@ -74,10 +92,13 @@ function initLibraryLayout() {
     spine.dataset.id = album.id;
     spine.setAttribute('tabindex', '0');
     spine.setAttribute('role', 'button');
-    spine.setAttribute('aria-label', `Browse ${album.title} photo album. ${isLocked ? 'Currently locked.' : ''}`);
+    const photoCount = (PHOTO_LIBRARY[album.id] || []).length;
+    spine.setAttribute('aria-label', `Open the ${album.title} album, ${photoCount} photo${photoCount === 1 ? '' : 's'}. ${isLocked ? 'Currently locked.' : ''}`);
     
     spine.innerHTML = `
       <div class="spine-title" aria-hidden="true">${album.title}</div>
+      <div class="spine-foot">
+        <div class="spine-count" aria-hidden="true">${photoCount}</div>
       <div class="lock-icon" data-id="${album.id}" tabindex="0" role="button" 
            aria-pressed="${isLocked}" aria-label="Toggle lock for ${album.title} album. Status: ${isLocked ? 'Locked' : 'Unlocked'}">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -85,6 +106,7 @@ function initLibraryLayout() {
             'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm1-9h-2V6c0-.55.45-1 1-1s1 .45 1 1v2z' : 
             'M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6-3c1.66 0 3 1.34 3 3v2h-6V6c0-1.66 1.34-3 3-3z'}" />
         </svg>
+      </div>
       </div>
     `;
     
@@ -125,7 +147,7 @@ function initLibraryLayout() {
 function updateBasketInterfaceGraphics() {
   if (basketCounter) basketCounter.innerText = `Gift Shop (${globalCart.length})`;
   if (wickerBasket) {
-    wickerBasket.setAttribute('aria-label', `Gift Shop Wicker Basket. Currently holding ${globalCart.length} photo selections Click to go to external checkout counter.`);
+    wickerBasket.setAttribute('aria-label', `Gift shop basket, ${globalCart.length} photo${globalCart.length === 1 ? '' : 's'}. Open the list of photos you have picked.`);
   }
 }
 
@@ -194,6 +216,15 @@ document.addEventListener('keydown', function(e) {
 });
 
 // --- Modal Transitions & Remote Control Layer Engines ---
+function announce(message) {
+  const appStatus = document.getElementById('appStatus');
+  if (!appStatus) return;
+  appStatus.textContent = '';
+  window.setTimeout(() => {
+    appStatus.textContent = message;
+  }, 30);
+}
+
 function openAlbumCanvas(albumId, isRandomizedMix = false) {
   lastFocusedElementBeforeModal = document.activeElement;
   currentActiveAlbum = albumId;
@@ -202,11 +233,20 @@ function openAlbumCanvas(albumId, isRandomizedMix = false) {
   if (bookCanvasLayer) {
     bookCanvasLayer.classList.add('active');
     bookCanvasLayer.setAttribute('aria-hidden', 'false');
+    bookCanvasLayer.inert = false;
   }
-  if (cabinView) cabinView.setAttribute('aria-hidden', 'true'); 
+  if (cabinView) {
+    cabinView.setAttribute('aria-hidden', 'true');
+    cabinView.inert = true;
+  }
   
   buildFlipbookPagesDOM(targetConfig, isRandomizedMix);
   initializeStPageFlipEngine(targetConfig);
+
+  const pool = isRandomizedMix
+    ? Object.values(PHOTO_LIBRARY).flat()
+    : (PHOTO_LIBRARY[targetConfig.id] || []);
+  announce(`${isRandomizedMix ? 'Surprise mix' : targetConfig.title} open, ${pool.length} photo${pool.length === 1 ? '' : 's'}. Use Next page and Previous page to move through the album.`);
   
   setTimeout(() => {
     const closeBtn = document.getElementById('btnCloseBook');
@@ -222,8 +262,12 @@ function closeAlbumCanvas() {
   if (bookCanvasLayer) {
     bookCanvasLayer.classList.remove('active');
     bookCanvasLayer.setAttribute('aria-hidden', 'true');
+    bookCanvasLayer.inert = true;
   }
-  if (cabinView) cabinView.setAttribute('aria-hidden', 'false');
+  if (cabinView) {
+    cabinView.setAttribute('aria-hidden', 'false');
+    cabinView.inert = false;
+  }
   currentActiveAlbum = null;
   
   if (lastFocusedElementBeforeModal) {
@@ -241,18 +285,32 @@ function buildFlipbookPagesDOM(albumConfig, isRandomizedMix) {
   if (isRandomizedMix) {
     SUBJECT_ALBUMS.forEach(alb => {
       if (!lockedAlbums.includes(alb.id)) {
-        photoSourcePool = photoSourcePool.concat(MOCK_PHOTOS_DB[alb.id]);
+        photoSourcePool = photoSourcePool.concat(PHOTO_LIBRARY[alb.id] || []);
       }
     });
     photoSourcePool.sort(() => Math.random() - 0.5);
   } else {
-    photoSourcePool = [...MOCK_PHOTOS_DB[albumConfig.id]];
+    photoSourcePool = [...(PHOTO_LIBRARY[albumConfig.id] || [])];
+  }
+
+  if (photoSourcePool.length === 0) {
+    const emptyPage = document.createElement('div');
+    emptyPage.className = `page-surface ${albumConfig.color}`;
+    emptyPage.innerHTML = `
+      <div class="empty-album">
+        <h1>${escapeHtml(albumConfig.title)}</h1>
+        <p>This album does not have any photos yet.</p>
+        <p>Add pictures to the <strong>${escapeHtml(albumConfig.id)}</strong> folder, then refresh this page.</p>
+      </div>
+    `;
+    fNode.appendChild(emptyPage);
+    return;
   }
 
   // Cover Page
   const coverLeft = document.createElement('div');
   coverLeft.className = `page-surface ${albumConfig.color}`;
-  coverLeft.innerHTML = `<h1 style="color:white; text-align:center; margin-top:40%; text-transform:uppercase; font-size:24px; letter-spacing:2px;">${isRandomizedMix ? 'Surprise Portfolio' : albumConfig.title}</h1>`;
+  coverLeft.innerHTML = `<h1 class="album-cover-title">${escapeHtml(isRandomizedMix ? 'Surprise Portfolio' : albumConfig.title)}</h1>`;
   fNode.appendChild(coverLeft);
 
   // Table of Contents (Index Inventory Page)
@@ -261,13 +319,15 @@ function buildFlipbookPagesDOM(albumConfig, isRandomizedMix) {
   
   let thumbsHtml = '';
   photoSourcePool.forEach((ph, index) => {
-    thumbsHtml += `<img class="toc-thumb" src="${ph.url}" data-target-idx="${index}" commissions-id="${ph.id}" tabindex="0" role="button" aria-label="Jump directly to photo specimen ${index + 1}" alt="${ph.caption}">`;
+    thumbsHtml += `<button type="button" class="toc-jump" data-target-idx="${index}" tabindex="${index === 0 ? '0' : '-1'}" aria-label="Jump to photo ${index + 1}: ${escapeHtml(ph.caption)}"><img class="toc-thumb" src="${escapeHtml(ph.url)}" alt=""></button>`;
   });
 
   tocPage.innerHTML = `
-    <button class="btn-just-let-me" id="btnJustLetMe" aria-label="Skip index overview tables and open gallery sheets">just let me</button>
-    <h2 style="color:white; margin-bottom:10px; font-size:18px; text-transform:uppercase; letter-spacing:1px;">Index Inventory</h2>
-    <div class="toc-grid">${thumbsHtml}</div>
+    <div class="toc-page">
+      <button type="button" class="remote-btn" id="btnSkipIndex">Show photos</button>
+      <h2 class="toc-heading">Index</h2>
+      <div class="toc-grid" role="list">${thumbsHtml}</div>
+    </div>
   `;
   fNode.appendChild(tocPage);
 
@@ -288,25 +348,21 @@ function buildFlipbookPagesDOM(albumConfig, isRandomizedMix) {
     pagePhotos.forEach(photo => {
       const isFaved = globalFavs.includes(photo.id);
       
-      // Individual structural calculation preserves proportions without brute object-fit crushing loops
-      const padRatio = (photo.height / photo.width) * 100;
-
       gridHtml += `
-        <div class="photo-container-box" style="max-width: 100%; width: 100%;">
-          <div class="photo-wrapper" style="position: relative; width: 100%; padding-bottom: ${padRatio}%; height: 0; overflow: hidden;">
-            <img class="photo-item" src="${photo.url}" alt="${photo.caption}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-            
-            <div class="photo-corner-bl"></div>
-            <div class="photo-corner-br"></div>
+        <div class="photo-container-box">
+          <div class="photo-wrapper">
+            <img class="photo-item" src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" loading="lazy">
+            <div class="photo-corner-bl" aria-hidden="true"></div>
+            <div class="photo-corner-br" aria-hidden="true"></div>
             <div class="photo-actions-tray">
-              <div class="action-bubble-btn btn-heart-hook" data-id="${photo.id}" tabindex="0" role="button" aria-pressed="${isFaved}" aria-label="Save ${photo.caption} to favorites manifest">
-                <svg viewBox="0 0 24 24" aria-hidden="true" style="fill: ${isFaved ? '#ff4b4b' : 'rgba(255,255,255,0.8)'}">
+              <button type="button" class="action-bubble-btn btn-heart-hook" data-id="${escapeHtml(photo.id)}" aria-pressed="${isFaved}" aria-label="Save ${escapeHtml(photo.caption)} to favorites">
+                <svg viewBox="0 0 24 24" aria-hidden="true" style="fill: ${isFaved ? '#9b1c1c' : '#2a221b'}">
                   <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                 </svg>
-              </div>
-              <div class="action-bubble-btn btn-plus-hook" data-id="${photo.id}" tabindex="0" role="button" aria-label="Add ${photo.caption} print to shop cart">
+              </button>
+              <button type="button" class="action-bubble-btn btn-plus-hook" data-id="${escapeHtml(photo.id)}" aria-label="Add ${escapeHtml(photo.caption)} to the gift shop basket">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-              </div>
+              </button>
             </div>
           </div>
         </div>
@@ -325,6 +381,11 @@ function initializeStPageFlipEngine(albumConfig) {
   
   const isPortrait = window.matchMedia("(max-width: 768px) or (orientation: portrait)").matches;
   
+  if (typeof St === 'undefined' || !St.PageFlip) {
+    nativeNode.insertAdjacentHTML('beforebegin', '<p class="empty-album" role="alert">The page-turning library did not load. Check your internet connection and reload.</p>');
+    return;
+  }
+
   pageFlipInstance = new St.PageFlip(nativeNode, {
     width: 550, 
     height: 700, 
@@ -336,36 +397,71 @@ function initializeStPageFlipEngine(albumConfig) {
     drawShadow: true, 
     usePortrait: isPortrait, 
     flippingTime: 600,
-    clickEventForward: false
+    clickEventForward: true,
+    mobileScrollSupport: false
   });
 
-  pageFlipInstance.loadFromHTML(document.querySelectorAll('.page-surface'));
+  pageFlipInstance.loadFromHTML(document.querySelectorAll('#nativeFlipbookNode .page-surface'));
+  let revealAttempts = 0;
+  const revealPhotos = () => {
+    if (!pageFlipInstance) return;
+    if (pageFlipInstance.getPageCount() <= 2) {
+      if (revealAttempts < 20) {
+        revealAttempts += 1;
+        window.setTimeout(revealPhotos, 50);
+      }
+      return;
+    }
+    pageFlipInstance.turnToPage(2);
+  };
+  window.setTimeout(revealPhotos, 50);
 
-  // Remote Control Hook: Just Let Me Button
-  const letMeBtn = document.getElementById('btnJustLetMe');
-  if (letMeBtn) {
-    letMeBtn.addEventListener('click', () => pageFlipInstance.flip(2));
+  function skipToPhotos() {
+    if (pageFlipInstance) pageFlipInstance.flip(2);
   }
+
+  const letMeBtn = document.getElementById('btnJustLetMe');
+  const skipIndexBtn = document.getElementById('btnSkipIndex');
+  if (letMeBtn) letMeBtn.onclick = skipToPhotos;
+  if (skipIndexBtn) skipIndexBtn.addEventListener('click', skipToPhotos);
 
   // Shared Index Navigation Router Mapping
   function navigateToPageFromIndex(thumbElement) {
-    const targetPhotoIdx = parseInt(thumbElement.dataset.targetIdx);
+    const targetPhotoIdx = parseInt(thumbElement.dataset.targetIdx, 10);
     const targetPageNum = 2 + Math.floor(targetPhotoIdx / currentGridDensity);
-    pageFlipInstance.flip(targetPageNum);
+    if (typeof pageFlipInstance.turnToPage === 'function') pageFlipInstance.turnToPage(targetPageNum);
+    else pageFlipInstance.flip(targetPageNum);
   }
 
   const tocGrid = document.querySelector('.toc-grid');
   if (tocGrid) {
+    const jumps = () => [...tocGrid.querySelectorAll('.toc-jump')];
     tocGrid.addEventListener('click', (e) => {
-      const thumb = e.target.closest('.toc-thumb');
+      const thumb = e.target.closest('.toc-jump');
       if (thumb) navigateToPageFromIndex(thumb);
     });
     tocGrid.addEventListener('keydown', (e) => {
-      const thumb = e.target.closest('.toc-thumb');
-      if (thumb && (e.key === ' ' || e.key === 'Enter')) {
+      const thumb = e.target.closest('.toc-jump');
+      if (!thumb) return;
+      const items = jumps();
+      const current = items.indexOf(thumb);
+      let next = current;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = Math.min(items.length - 1, current + 1);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(0, current - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = items.length - 1;
+      else if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         navigateToPageFromIndex(thumb);
+        return;
+      } else {
+        return;
       }
+      e.preventDefault();
+      e.stopPropagation();
+      items.forEach(item => item.tabIndex = -1);
+      items[next].tabIndex = 0;
+      items[next].focus();
     });
   }
 
@@ -375,11 +471,11 @@ function initializeStPageFlipEngine(albumConfig) {
     
     const rect = nativeNode.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
-    const midPoint = rect.width / 2;
+    const edge = Math.max(36, rect.width * 0.08);
 
-    if (clickX > midPoint) {
+    if (clickX > rect.width - edge) {
       pageFlipInstance.flipNext();
-    } else {
+    } else if (clickX < edge) {
       pageFlipInstance.flipPrev();
     }
   });
@@ -388,39 +484,47 @@ function initializeStPageFlipEngine(albumConfig) {
 // --- Photo Operations Actions Framework Router Channels ---
 function processHeartClick(heartBtn) {
   const photoId = heartBtn.dataset.id;
-  if (!userLoggedIn) {
-    ToastManager.show(heartBtn, "Sign in or sign up to save your favorites list.");
-    userLoggedIn = true; 
+  const alreadySaved = globalFavs.includes(photoId);
+  if (alreadySaved) {
+    globalFavs = globalFavs.filter(id => id !== photoId);
+    heartBtn.setAttribute('aria-pressed', 'false');
+    const icon = heartBtn.querySelector('svg');
+    if (icon) icon.style.fill = '#2a221b';
+    ToastManager.show(heartBtn, 'Removed from favorites.');
   } else {
-    if (!globalFavs.includes(photoId)) {
-      globalFavs.push(photoId);
-      localStorage.setItem('photo_gallery_favs', JSON.stringify(globalFavs));
-    }
-    heartBtn.classList.add('beating-heart');
-    heartBtn.querySelector('svg').style.fill = '#ff4b4b';
+    globalFavs.push(photoId);
     heartBtn.setAttribute('aria-pressed', 'true');
-    ToastManager.show(heartBtn, "Saved to favorites!");
-    setTimeout(() => heartBtn.classList.remove('beating-heart'), 450);
+    const icon = heartBtn.querySelector('svg');
+    if (icon) icon.style.fill = '#9b1c1c';
+    ToastManager.show(heartBtn, 'Saved to favorites.');
   }
+  localStorage.setItem('photo_gallery_favs', JSON.stringify(globalFavs));
 }
 
 // Add Item payload parsing to print shop carts
 function processPlusClick(plusBtn) {
   const photoId = plusBtn.dataset.id;
-  if (!globalCart.includes(photoId)) {
+  const alreadyInBasket = globalCart.includes(photoId);
+  if (!alreadyInBasket) {
     globalCart.push(photoId);
     localStorage.setItem('photo_gallery_cart', JSON.stringify(globalCart));
     updateBasketInterfaceGraphics();
   }
-  ToastManager.show(plusBtn, "added to cart, go to cart to choose product");
+  ToastManager.show(plusBtn, alreadyInBasket ? 'Already in the gift shop basket.' : 'Added to the gift shop basket.');
 }
 
 document.addEventListener('click', function(e) {
   const heartBtn = e.target.closest('.btn-heart-hook');
-  if (heartBtn) processHeartClick(heartBtn);
+  if (heartBtn) {
+    e.stopPropagation();
+    processHeartClick(heartBtn);
+  }
 
   const plusBtn = e.target.closest('.btn-plus-hook');
-  if (plusBtn) processPlusClick(plusBtn);
+  if (plusBtn) {
+    e.stopPropagation();
+    processPlusClick(plusBtn);
+  }
 });
 
 document.addEventListener('keydown', function(e) {
@@ -493,9 +597,38 @@ function executeSurpriseRandomizerDistribution() {
 
 // --- Wicker Basket Shop Router Execution Core Hooks ---
 function navigateToExternalPrintShop() {
-  const payload = { cart: globalCart, favorites: globalFavs };
-  const encodedPayload = encodeURIComponent(JSON.stringify(payload));
-  window.location.href = `https://karmabytes.gallery{encodedPayload}`;
+  const dialog = document.getElementById('basketDialog');
+  const list = document.getElementById('basketList');
+  const emptyNote = document.getElementById('basketEmpty');
+  if (!dialog || !list) return;
+
+  list.innerHTML = '';
+  const photos = findPhotosByIds(globalCart);
+  photos.forEach(photo => {
+    const item = document.createElement('li');
+    item.textContent = photo.caption;
+    list.appendChild(item);
+  });
+  if (emptyNote) emptyNote.hidden = photos.length > 0;
+  list.hidden = photos.length === 0;
+
+  if (typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  }
+}
+
+function findPhotosByIds(ids) {
+  const found = [];
+  ids.forEach(id => {
+    for (const albumId of Object.keys(PHOTO_LIBRARY)) {
+      const match = PHOTO_LIBRARY[albumId].find(photo => photo.id === id);
+      if (match) {
+        found.push(match);
+        return;
+      }
+    }
+  });
+  return found;
 }
 
 if (wickerBasket) {
@@ -548,30 +681,31 @@ function toggleDensitySelectorPanel() {
   }
 }
 
-if (btnDensityToggle) {
-  btnDensityToggle.addEventListener('click', (e) => {
-    const opt = e.target.closest('.density-opt');
-    if (opt && densityDisplay && densitySelectorBox) {
-      currentGridDensity = parseInt(opt.dataset.val);
-      densityDisplay.innerText = currentGridDensity;
-      densitySelectorBox.classList.remove('open');
-      btnDensityToggle.setAttribute('aria-expanded', 'false');
-      btnDensityToggle.setAttribute('aria-label', `Change Photo Grid Density Count. Current settings: ${currentGridDensity} photos per page frame.`);
-      if (currentActiveAlbum) {
-        openAlbumCanvas(currentActiveAlbum, currentActiveAlbum === 'surprise_mix');
-      }
-    } else {
-      toggleDensitySelectorPanel();
-    }
+function applyDensity(value) {
+  currentGridDensity = value;
+  if (densityDisplay) densityDisplay.textContent = String(currentGridDensity);
+  if (densitySelectorBox) densitySelectorBox.classList.remove('open');
+  if (btnDensityToggle) {
+    btnDensityToggle.setAttribute('aria-expanded', 'false');
+    btnDensityToggle.setAttribute('aria-label', `Photos per page, currently ${currentGridDensity}. Activate to change.`);
+  }
+  document.querySelectorAll('.density-opt').forEach(opt => {
+    opt.setAttribute('aria-checked', String(parseInt(opt.dataset.val, 10) === currentGridDensity));
   });
+  if (currentActiveAlbum) {
+    openAlbumCanvas(currentActiveAlbum, currentActiveAlbum === 'surprise_mix');
+  }
+}
 
-  btnDensityToggle.addEventListener('keydown', (e) => {
-    if (e.key === ' ' || e.key === 'Enter') {
-      if (!e.target.closest('.density-opt')) {
-        e.preventDefault();
-        toggleDensitySelectorPanel();
-      }
-    }
+if (btnDensityToggle) {
+  btnDensityToggle.addEventListener('click', toggleDensitySelectorPanel);
+}
+
+if (densitySelectorBox) {
+  densitySelectorBox.addEventListener('click', (e) => {
+    const opt = e.target.closest('.density-opt');
+    if (!opt) return;
+    applyDensity(parseInt(opt.dataset.val, 10));
   });
 }
 
@@ -580,12 +714,26 @@ document.addEventListener('keydown', function(e) {
   if (!currentActiveAlbum || !bookCanvasLayer) return;
 
   if (e.key === 'Escape') {
+    const basketDialog = document.getElementById('basketDialog');
+    if (basketDialog && basketDialog.open) return;
     closeAlbumCanvas();
     return;
   }
 
+  if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && pageFlipInstance) {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return;
+    if (document.activeElement && document.activeElement.closest('.toc-grid')) return;
+    e.preventDefault();
+    if (e.key === 'ArrowRight') pageFlipInstance.flipNext();
+    else pageFlipInstance.flipPrev();
+  }
+
   if (e.key === 'Tab') {
-    const focusableContent = bookCanvasLayer.querySelectorAll('button, [tabindex="0"]');
+    const basketDialog = document.getElementById('basketDialog');
+    if (basketDialog && basketDialog.open) return;
+
+    const focusableContent = [...bookCanvasLayer.querySelectorAll('button, [tabindex="0"]')].filter((el) => el.offsetParent !== null);
     if (focusableContent.length === 0) return;
     
     const firstFocusable = focusableContent[0];
@@ -605,36 +753,70 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
-// --- Cartoon Hand Cursor Dynamic Motion Tracking Engine ---
-function initCartoonHandCursor() {
-  const handContainer = document.createElement('div');
-  handContainer.id = 'cartoonHandFollower';
-  
-  handContainer.innerHTML = `
-    <svg viewBox="0 0 24 24" width="100%" height="100%" style="fill: #f5f5dc; filter: drop-shadow(2px 3px 4px rgba(0,0,0,0.45));">
-      <path d="M11.5 2c-.83 0-1.5.67-1.5 1.5v7.17l-1.38-.92c-.62-.41-1.44-.32-1.96.21-.52.52-.57 1.35-.13 1.93l3.52 4.69c.61.81 1.58 1.29 2.61 1.29h4.34c1.61 0 2.94-1.27 3-2.87l.21-4.24c.04-.76-.55-1.4-1.31-1.44-.04 0-.08 0-.12 0h-2.18V4.5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v4h-1V3.5c0-.83-.67-1.5-1.5-1.5zm-5 13.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm-3 3c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/>
-    </svg>
-  `;
-  document.body.appendChild(handContainer);
+function clearBasket() {
+  globalCart = [];
+  localStorage.setItem('photo_gallery_cart', JSON.stringify(globalCart));
+  updateBasketInterfaceGraphics();
+  const list = document.getElementById('basketList');
+  const emptyNote = document.getElementById('basketEmpty');
+  if (list) {
+    list.innerHTML = '';
+    list.hidden = true;
+  }
+  if (emptyNote) emptyNote.hidden = false;
+}
 
-  let trackingTimer;
+const btnClearBasket = document.getElementById('btnClearBasket');
+const btnCloseBasket = document.getElementById('btnCloseBasket');
+const basketDialog = document.getElementById('basketDialog');
+if (btnClearBasket) btnClearBasket.addEventListener('click', clearBasket);
+if (btnCloseBasket && basketDialog) {
+  btnCloseBasket.addEventListener('click', () => basketDialog.close());
+}
 
-  window.addEventListener('mousemove', (e) => {
-    handContainer.style.left = `${e.clientX}px`;
-    handContainer.style.top = `${e.clientY}px`;
-    handContainer.classList.add('visible');
-    clearTimeout(trackingTimer);
+function explainPhotoFolders(total) {
+  const help = document.getElementById('shelfHelp');
+  const filled = SUBJECT_ALBUMS.filter(album => (PHOTO_LIBRARY[album.id] || []).length > 0)
+    .map(album => `${album.title} has ${(PHOTO_LIBRARY[album.id] || []).length}`);
+  if (!help) return;
+  if (location.protocol === 'file:') {
+    help.textContent = 'This page was opened as a file, so the photos cannot load. Close it and double-click start-website.bat in the karma-bytes-photography folder.';
+    return;
+  }
+  if (!total) {
+    help.textContent = 'No photos yet. Put pictures in one of the album folders (birds, flowers, random, and the others), then refresh this page.';
+    return;
+  }
+  help.textContent = `${total} photos loaded. ${filled.join('. ')}. To add more, drop pictures into the matching folder and refresh this page.`;
+}
 
-    trackingTimer = setTimeout(() => {
-      handContainer.classList.remove('visible');
-    }, 1000); 
+async function startApp() {
+  const shelfStatus = document.getElementById('shelfStatus');
+  try {
+    if (location.protocol === 'file:') {
+      throw new Error('file protocol');
+    }
+    await loadPhotoCatalog();
+    const total = Object.values(PHOTO_LIBRARY).reduce((sum, list) => sum + list.length, 0);
+    explainPhotoFolders(total);
+    if (shelfStatus) {
+      shelfStatus.textContent = total
+        ? `${total} photos loaded. Choose an album on the shelf.`
+        : 'No photos found. Add pictures to an album folder, then refresh this page.';
+    }
+  } catch (error) {
+    explainPhotoFolders(0);
+    if (shelfStatus) {
+      shelfStatus.textContent = location.protocol === 'file:'
+        ? 'Photos did not load because the page was opened as a file. Use start-website.bat.'
+        : 'The photo list could not be loaded. Start the site with start-website.bat, then reload this page.';
+    }
+  }
+  initLibraryLayout();
+  document.querySelectorAll('.density-opt').forEach(opt => {
+    opt.setAttribute('role', 'menuitemradio');
+    opt.setAttribute('aria-checked', String(parseInt(opt.dataset.val, 10) === currentGridDensity));
   });
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initCartoonHandCursor);
-} else {
-  initCartoonHandCursor();
-}
-
-window.addEventListener('DOMContentLoaded', initLibraryLayout);
+startApp();

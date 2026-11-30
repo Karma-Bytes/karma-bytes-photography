@@ -8,50 +8,64 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#mainShelf">Skip to albums</a>
 
   <!-- Cabin View: Room, Shelf, Basket, Lever -->
-  <main id="cabinView" class="cabin-container" aria-hidden="false">
-    <aside class="basket-station">
-      <div id="wickerBasket" class="wicker-basket" role="button" tabindex="0">
-        <span class="basket-ribbon" id="basketCounter">Gift Shop (0)</span>
-      </div>
-    </aside>
+  <main id="cabinView" class="cabin-container">
+    <header class="site-header">
+      <h1 id="shelfHeading">Karma Bytes Photography</h1>
+      <p id="shelfHelp" class="shelf-help">Choose an album. The number on each book is how many photos are inside.</p>
+    </header>
 
-    <section class="bookshelf-wall">
-      <div class="bookshelf" id="mainShelf"></div>
-    </section>
+    <div class="cabin-stage">
+      <section class="bookshelf-wall" aria-labelledby="shelfHeading">
+        <p id="shelfStatus" class="visually-hidden" role="status">Loading photos.</p>
+        <div class="bookshelf" id="mainShelf"></div>
+      </section>
 
-    <aside class="lever-station">
-      <div id="surpriseLever" class="lever-mechanism" role="button" tabindex="0">
-        <span class="silver-plate">Surprise Me</span>
-        <span class="lever-handle"></span>
+      <div class="shelf-tools">
+        <aside class="basket-station">
+          <div id="wickerBasket" class="wicker-basket" role="button" tabindex="0">
+            <span class="basket-ribbon" id="basketCounter">Gift Shop (0)</span>
+          </div>
+        </aside>
+        <aside class="lever-station">
+          <div id="surpriseLever" class="lever-mechanism" role="button" tabindex="0">
+            <span class="silver-plate">Surprise Me</span>
+            <span class="lever-handle" aria-hidden="true"></span>
+          </div>
+        </aside>
       </div>
-    </aside>
+    </div>
   </main>
 
   <!-- Album View: Full Screen Flipbook Mode -->
-  <section id="bookCanvasLayer" class="album-container" aria-hidden="true">
+  <p id="appStatus" class="visually-hidden" role="status"></p>
+
+  <section id="bookCanvasLayer" class="album-container" aria-hidden="true" inert>
     
     <!-- Coffee Table Remote Control -->
-    <aside class="coffee-table-remote">
+    <aside class="coffee-table-remote" aria-label="Album controls">
       <div class="remote-plate">
-        <span class="remote-label">Controls</span>
+        <span class="remote-label" id="remoteLabel">Controls</span>
         
-        <button id="btnCloseBook" class="remote-btn" aria-label="Close album and return to shelf">Shelf</button>
-        <button id="btnReturnTOC" class="remote-btn" aria-label="Return to Index">Index</button>
-        <button id="btnJustLetMe" class="remote-btn" aria-label="Go straight to gallery">Browse</button>
+        <button type="button" id="btnCloseBook" class="remote-btn">Back to shelf</button>
+        <button type="button" id="btnPrevPage" class="remote-btn">Previous page</button>
+        <button type="button" id="btnNextPage" class="remote-btn">Next page</button>
+        <button type="button" id="btnReturnTOC" class="remote-btn">Index</button>
+        <button type="button" id="btnJustLetMe" class="remote-btn">Show photos</button>
         
         <div class="remote-divider"></div>
         
         <div class="density-control-wrapper">
-          <button id="btnDensityToggle" class="remote-btn" aria-label="Change photo density">
-            Pages: <span id="densityDisplay">4</span>
+          <button type="button" id="btnDensityToggle" class="remote-btn" aria-expanded="false" aria-controls="densitySelectorBox" aria-label="Photos per page, currently 4. Activate to change.">
+            Per page: <span id="densityDisplay">4</span>
           </button>
-          <div id="densitySelectorBox" class="density-dropdown">
-            <button class="density-opt" data-val="1">1 per page</button>
-            <button class="density-opt" data-val="2">2 per page</button>
-            <button class="density-opt" data-val="4">4 per page</button>
-            <button class="density-opt" data-val="8">8 per page</button>
+          <div id="densitySelectorBox" class="density-dropdown" role="menu" aria-label="Photos per page">
+            <button type="button" class="density-opt" data-val="1">1 per page</button>
+            <button type="button" class="density-opt" data-val="2">2 per page</button>
+            <button type="button" class="density-opt" data-val="4">4 per page</button>
+            <button type="button" class="density-opt" data-val="8">8 per page</button>
           </div>
         </div>
       </div>
@@ -61,11 +75,23 @@
     <div id="flipbook-viewport" class="flipbook-wrapper"></div>
   </section>
 
+  <dialog id="basketDialog" aria-labelledby="basketTitle">
+    <h2 id="basketTitle">Gift shop basket</h2>
+    <p id="basketEmpty">Your basket is empty. Open an album and use the plus button on a photo.</p>
+    <ul id="basketList"></ul>
+    <p>These selections stay on this computer. Online checkout is not connected yet.</p>
+    <div class="dialog-actions">
+      <button type="button" id="btnClearBasket">Clear basket</button>
+      <button type="button" id="btnCloseBasket">Close</button>
+    </div>
+  </dialog>
+
   <!-- Centralized Toast Manager -->
   <div id="toastEngineRoot" class="toast-shelf" aria-live="polite"></div>
 
-<script src="./app.js"></script>
+<script src="app.js"></script>
 
 </body>
 </html>
+
 

@@ -21,26 +21,56 @@ body {
 
 /* Cabin Room Layout */
 .cabin-container {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
   min-height: 100vh;
-  padding: 2rem;
+  padding: 1.5rem;
+}
+
+.site-header {
+  max-width: 1100px;
+  margin: 0 auto 1.25rem;
+}
+
+.site-header h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.shelf-help {
+  margin-top: 0.4rem;
+  max-width: 46rem;
+  line-height: 1.45;
+}
+
+.cabin-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.shelf-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
 }
 
 .bookshelf-wall {
-  flex-grow: 1;
-  max-width: 900px;
-  margin: 0 2rem;
+  min-width: 0;
 }
 
 .bookshelf {
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   align-items: flex-end;
-  gap: 15px;
+  flex-wrap: nowrap;
+  gap: 12px;
   border-bottom: 20px solid var(--accent-peach);
-  padding: 20px;
+  padding: 20px 12px 0;
+  width: min(100%, 1100px);
+  overflow-x: auto;
 }
 
 /* Wicker Basket & Lever Stations */
@@ -51,11 +81,13 @@ body {
 }
 
 .wicker-basket, .lever-mechanism {
-  padding: 20px;
+  padding: 16px;
   border: 3px solid var(--accent-peach);
   background-color: var(--bg-beige);
   cursor: pointer;
   text-align: center;
+  min-width: 132px;
+  min-height: 44px;
 }
 
 .basket-ribbon, .silver-plate {
@@ -93,12 +125,32 @@ body {
 
 .spine-title {
   writing-mode: vertical-rl;
-  text-orientation: upright;
+  text-orientation: mixed;
   font-weight: bold;
   font-size: 0.95rem;
-  letter-spacing: 2px;
+  letter-spacing: 0.04em;
   color: #ffffff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  max-height: 230px;
+  overflow: hidden;
+}
+
+.spine-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.spine-count {
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  min-width: 1.8rem;
+  text-align: center;
+  padding: 2px 4px;
 }
 
 /* Lock Icons */
@@ -144,7 +196,7 @@ body {
 
 /* Coffee Table Remote Control */
 .coffee-table-remote {
-  width: 130px;
+  width: 168px;
   background: #2b1810;
   border: 3px solid var(--accent-peach);
   border-radius: 12px;
@@ -154,6 +206,12 @@ body {
   flex-direction: column;
   gap: 14px;
   z-index: 110;
+}
+
+.remote-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .remote-label {
@@ -168,14 +226,15 @@ body {
 
 .remote-btn {
   background: var(--btn-sage);
-  color: #000;
-  border: 2px solid var(--accent-peach);
+  color: #1a120c;
+  border: 2px solid #2a221b;
   font-weight: bold;
   font-family: Helvetica, Arial, sans-serif;
-  padding: 12px 0;
+  padding: 10px 8px;
   border-radius: 6px;
   cursor: pointer;
   width: 100%;
+  min-height: 44px;
   box-shadow: 0 4px 6px rgba(0,0,0,0.4);
   transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
@@ -243,11 +302,23 @@ body {
 }
 
 /* Update Grid to contain photos cleanly */
+.page-surface {
+  height: 100%;
+  overflow: hidden;
+}
+
+.photo-container-box {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
 .gallery-grid-canvas {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   height: 100%;
-  padding: 40px 24px 24px 24px;
+  min-height: 0;
+  padding: 28px 16px 16px 16px;
   position: relative;
   background-color: #f5f5dc;
   background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54.627 0l.83.83c8.256 8.255 8.256 21.642 0 29.897L40 46.182V60h-5.455V43.92L49.182 29.3c5.244-5.244 5.244-13.746 0-18.99l-.83-.831-.831.83C42.277 15.553 33.775 15.553 28.53 10.31L13.92 25.455H0v-5.454h13.818L29.273 5.373c8.255-8.256 21.642-8.256 29.897 0l-.83.83-.83-.83c-8.256-8.256-21.642-8.256-29.897 0l-14.637 14.636h-5.455v5.455h11.92l14.636 14.636c5.245 5.245 13.747 5.245 18.991 0l.831-.83.83.831z' fill='%237ba69c' fill-opacity='0.18' fill-rule='evenodd'/%3E%3C/svg%3E");
@@ -269,6 +340,7 @@ body {
   border-radius: 4px;
   width: 100%;
   height: 100%;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -323,17 +395,19 @@ body {
   display: flex;
   gap: 8px;
   z-index: 20;
+  pointer-events: auto;
 }
 .action-bubble-btn {
-  background: rgba(245, 245, 220, 0.85);
-  border: 2px solid #e6b89c;
+  background: #f5f5dc;
+  border: 2px solid #2a221b;
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  pointer-events: auto;
   box-shadow: 0 2px 6px rgba(0,0,0,0.4);
 }
 .action-bubble-btn svg {
@@ -378,30 +452,174 @@ body {
 .shelf-shaking {
   animation: shake 0.3s infinite;
 }
-/* --- Custom Cartoon Hand Cursor System --- */
-body, html {
-  /* Hide the default system pointer arrow over the entire app view */
-  cursor: none !important; 
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 10000;
+  background: #1b3b22;
+  color: #ffffff;
+  padding: 10px 14px;
+  transform: translateY(-160%);
 }
 
-/* Ensure standard clickable elements don't show the default hand icon either */
-a, button, [role="button"], .book-spine, .lock-icon, #wickerBasket, #surpriseLever {
-  cursor: none !important;
+.skip-link:focus {
+  transform: translateY(0);
 }
 
-#cartoonHandFollower {
-  position: fixed;
-  width: 65px;      /* Large lifelike scale size */
-  height: 65px;
-  pointer-events: none; /* Let clicks pass right through the hand image to your buttons */
-  z-index: 99999;       /* Float above all layers and books */
-  opacity: 0;           /* Hidden by default until cursor moves */
-  transform: translate(-50%, -50%) scale(0.9);
-  transition: opacity 0.25s ease, transform 0.15s ease;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* Semi-transparent visibility state while cursor tracking is active */
-#cartoonHandFollower.visible {
-  opacity: 0.65;        /* Softly transparent so it doesn't block your stunning photos */
-  transform: translate(-50%, -50%) scale(1);
+:focus-visible {
+  outline: 3px solid #1b3b22;
+  outline-offset: 3px;
+}
+
+.lock-icon {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-item {
+  object-fit: contain;
+}
+
+.album-cover-title,
+.empty-album {
+  color: #ffffff;
+  text-align: center;
+  padding: 24px;
+}
+
+.album-cover-title {
+  margin-top: 40%;
+  text-transform: uppercase;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.empty-album p {
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+#basketDialog {
+  border: 3px solid var(--accent-peach);
+  background: var(--bg-beige);
+  color: var(--text-dark);
+  padding: 24px;
+  max-width: 420px;
+}
+
+#basketDialog::backdrop {
+  background: rgba(42, 34, 27, 0.55);
+}
+
+#basketList {
+  margin: 12px 0 12px 18px;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dialog-actions button {
+  background: var(--btn-sage);
+  color: #1a1a1a;
+  border: 2px solid #2a221b;
+  font-weight: bold;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.toc-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+  color: #ffffff;
+}
+
+.toc-heading {
+  margin: 8px 0;
+  font-size: 1.1rem;
+}
+
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding-right: 4px;
+}
+
+.toc-jump {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 2px solid #f5f5dc;
+  background: #e3dccf;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.toc-thumb {
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+  display: block;
+  background: #e3dccf;
+}
+
+@media (max-width: 800px) {
+  .album-container.active {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .album-container.active {
+    overflow: auto;
+    align-items: start;
+  }
+
+  .coffee-table-remote {
+    width: min(100%, 420px);
+  }
+
+  .remote-plate {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .remote-label,
+  .density-control-wrapper {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-spine,
+  .shelf-shaking,
+  .toast-popup-node {
+    transition: none;
+    animation: none;
+  }
 }
