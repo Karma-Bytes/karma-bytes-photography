@@ -632,6 +632,12 @@ if (btnReturnTOC) {
 }
 if (btnPrevPage) btnPrevPage.addEventListener('click', () => turnAlbumPage(-1));
 if (btnNextPage) btnNextPage.addEventListener('click', () => turnAlbumPage(1));
+const btnBrowse = document.getElementById('btnBrowse');
+if (btnBrowse) {
+  btnBrowse.addEventListener('click', () => {
+    if (pageFlipInstance && pageFlipInstance.getPageCount() > 2) pageFlipInstance.turnToPage(2);
+  });
+}
 
 // Density Layer Adjustments
 const btnDensityToggle = document.getElementById('btnDensityToggle');

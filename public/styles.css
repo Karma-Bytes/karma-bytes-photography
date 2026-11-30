@@ -23,38 +23,25 @@ body {
 .cabin-container {
   min-height: 100vh;
   padding: 1.5rem;
-}
-
-.site-header {
-  max-width: 1100px;
-  margin: 0 auto 1.25rem;
-}
-
-.site-header h1 {
-  font-size: 1.75rem;
-  line-height: 1.2;
-}
-
-.shelf-help {
-  margin-top: 0.4rem;
-  max-width: 46rem;
-  line-height: 1.45;
-}
-
-.cabin-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 28px;
-  max-width: 1200px;
-  margin: 0 auto;
 }
 
-.shelf-tools {
+.site-title {
+  font-size: 1.7rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.room {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: center;
-  gap: 16px;
+  gap: 32px;
+  width: 100%;
 }
 
 .bookshelf-wall {
@@ -63,13 +50,13 @@ body {
 
 .bookshelf {
   display: flex;
-  justify-content: safe center;
+  justify-content: center;
   align-items: flex-end;
   flex-wrap: nowrap;
   gap: 12px;
   border-bottom: 20px solid var(--accent-peach);
   padding: 20px 12px 0;
-  width: min(100%, 1100px);
+  max-width: min(100%, 980px);
   overflow-x: auto;
 }
 
@@ -125,13 +112,13 @@ body {
 
 .spine-title {
   writing-mode: vertical-rl;
-  text-orientation: mixed;
+  text-orientation: upright;
   font-weight: bold;
   font-size: 0.95rem;
-  letter-spacing: 0.04em;
+  letter-spacing: 2px;
   color: #ffffff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-  max-height: 230px;
+  max-height: 210px;
   overflow: hidden;
 }
 
@@ -263,9 +250,17 @@ body {
   height: 28px;
 }
 
-.stack-icon {
-  width: 32px;
-  height: 32px;
+.pages-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pages-btn .stack-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
 }
 
 .remote-divider {
