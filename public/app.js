@@ -232,11 +232,12 @@ function openAlbumCanvas(albumId, isRandomizedMix = false) {
   
   if (bookCanvasLayer) {
     bookCanvasLayer.classList.add('active');
-    bookCanvasLayer.setAttribute('aria-hidden', 'false');
     bookCanvasLayer.inert = false;
   }
   if (cabinView) {
-    cabinView.setAttribute('aria-hidden', 'true');
+    if (document.activeElement && cabinView.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     cabinView.inert = true;
   }
   
@@ -246,7 +247,7 @@ function openAlbumCanvas(albumId, isRandomizedMix = false) {
   const pool = isRandomizedMix
     ? Object.values(PHOTO_LIBRARY).flat()
     : (PHOTO_LIBRARY[targetConfig.id] || []);
-  announce(`${isRandomizedMix ? 'Surprise mix' : targetConfig.title} open, ${pool.length} photo${pool.length === 1 ? '' : 's'}. Use Next page and Previous page to move through the album.`);
+  announce(`${isRandomizedMix ? 'Surprise mix' : targetConfig.title} open, ${pool.length} photo${pool.length === 1 ? '' : 's'}. Use the previous and next buttons to turn pages.`);
   
   setTimeout(() => {
     const closeBtn = document.getElementById('btnCloseBook');
@@ -261,13 +262,9 @@ function closeAlbumCanvas() {
   }
   if (bookCanvasLayer) {
     bookCanvasLayer.classList.remove('active');
-    bookCanvasLayer.setAttribute('aria-hidden', 'true');
     bookCanvasLayer.inert = true;
   }
-  if (cabinView) {
-    cabinView.setAttribute('aria-hidden', 'false');
-    cabinView.inert = false;
-  }
+  if (cabinView) cabinView.inert = false;
   currentActiveAlbum = null;
   
   if (lastFocusedElementBeforeModal) {
@@ -324,7 +321,6 @@ function buildFlipbookPagesDOM(albumConfig, isRandomizedMix) {
 
   tocPage.innerHTML = `
     <div class="toc-page">
-      <button type="button" class="remote-btn" id="btnSkipIndex">Show photos</button>
       <h2 class="toc-heading">Index</h2>
       <div class="toc-grid" role="list">${thumbsHtml}</div>
     </div>
@@ -401,36 +397,19 @@ function initializeStPageFlipEngine(albumConfig) {
     mobileScrollSupport: false
   });
 
-  pageFlipInstance.loadFromHTML(document.querySelectorAll('#nativeFlipbookNode .page-surface'));
-  let revealAttempts = 0;
-  const revealPhotos = () => {
-    if (!pageFlipInstance) return;
-    if (pageFlipInstance.getPageCount() <= 2) {
-      if (revealAttempts < 20) {
-        revealAttempts += 1;
-        window.setTimeout(revealPhotos, 50);
-      }
-      return;
+  pageFlipInstance.on('init', () => {
+    if (pageFlipInstance && pageFlipInstance.getPageCount() > 2) {
+      pageFlipInstance.turnToPage(2);
     }
-    pageFlipInstance.turnToPage(2);
-  };
-  window.setTimeout(revealPhotos, 50);
-
-  function skipToPhotos() {
-    if (pageFlipInstance) pageFlipInstance.flip(2);
-  }
-
-  const letMeBtn = document.getElementById('btnJustLetMe');
-  const skipIndexBtn = document.getElementById('btnSkipIndex');
-  if (letMeBtn) letMeBtn.onclick = skipToPhotos;
-  if (skipIndexBtn) skipIndexBtn.addEventListener('click', skipToPhotos);
+  });
+  pageFlipInstance.loadFromHTML(document.querySelectorAll('#nativeFlipbookNode .page-surface'));
 
   // Shared Index Navigation Router Mapping
   function navigateToPageFromIndex(thumbElement) {
     const targetPhotoIdx = parseInt(thumbElement.dataset.targetIdx, 10);
     const targetPageNum = 2 + Math.floor(targetPhotoIdx / currentGridDensity);
-    if (typeof pageFlipInstance.turnToPage === 'function') pageFlipInstance.turnToPage(targetPageNum);
-    else pageFlipInstance.flip(targetPageNum);
+    const spreadPage = targetPageNum - (targetPageNum % 2);
+    pageFlipInstance.turnToPage(spreadPage);
   }
 
   const tocGrid = document.querySelector('.toc-grid');
@@ -465,20 +444,6 @@ function initializeStPageFlipEngine(albumConfig) {
     });
   }
 
-  // --- Click-on-Page Edge Advancement Routing Channel ---
-  nativeNode.addEventListener('click', function(e) {
-    if (e.target.closest('.photo-actions-tray') || e.target.closest('button')) return;
-    
-    const rect = nativeNode.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const edge = Math.max(36, rect.width * 0.08);
-
-    if (clickX > rect.width - edge) {
-      pageFlipInstance.flipNext();
-    } else if (clickX < edge) {
-      pageFlipInstance.flipPrev();
-    }
-  });
 }
 
 // --- Photo Operations Actions Framework Router Channels ---
@@ -647,22 +612,26 @@ const btnReturnTOC = document.getElementById('btnReturnTOC');
 const btnPrevPage = document.getElementById('btnPrevPage');
 const btnNextPage = document.getElementById('btnNextPage');
 
+function turnAlbumPage(direction) {
+  if (!pageFlipInstance) return;
+  const state = pageFlipInstance.getState();
+  if (state !== 'read') {
+    if (direction > 0) pageFlipInstance.turnToNextPage();
+    else pageFlipInstance.turnToPrevPage();
+    return;
+  }
+  if (direction > 0) pageFlipInstance.flipNext();
+  else pageFlipInstance.flipPrev();
+}
+
 if (btnCloseBook) btnCloseBook.addEventListener('click', closeAlbumCanvas);
 if (btnReturnTOC) {
   btnReturnTOC.addEventListener('click', () => {
-    if(pageFlipInstance) pageFlipInstance.flip(1);
+    if (pageFlipInstance) pageFlipInstance.turnToPage(0);
   });
 }
-if (btnPrevPage) {
-  btnPrevPage.addEventListener('click', () => {
-    if(pageFlipInstance) pageFlipInstance.flipPrev();
-  });
-}
-if (btnNextPage) {
-  btnNextPage.addEventListener('click', () => {
-    if(pageFlipInstance) pageFlipInstance.flipNext();
-  });
-}
+if (btnPrevPage) btnPrevPage.addEventListener('click', () => turnAlbumPage(-1));
+if (btnNextPage) btnNextPage.addEventListener('click', () => turnAlbumPage(1));
 
 // Density Layer Adjustments
 const btnDensityToggle = document.getElementById('btnDensityToggle');
@@ -725,8 +694,7 @@ document.addEventListener('keydown', function(e) {
     if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return;
     if (document.activeElement && document.activeElement.closest('.toc-grid')) return;
     e.preventDefault();
-    if (e.key === 'ArrowRight') pageFlipInstance.flipNext();
-    else pageFlipInstance.flipPrev();
+    turnAlbumPage(e.key === 'ArrowRight' ? 1 : -1);
   }
 
   if (e.key === 'Tab') {

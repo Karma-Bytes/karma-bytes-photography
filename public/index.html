@@ -42,7 +42,7 @@
   <!-- Album View: Full Screen Flipbook Mode -->
   <p id="appStatus" class="visually-hidden" role="status"></p>
 
-  <section id="bookCanvasLayer" class="album-container" aria-hidden="true" inert>
+  <section id="bookCanvasLayer" class="album-container" inert>
     
     <!-- Coffee Table Remote Control -->
     <aside class="coffee-table-remote" aria-label="Album controls">
@@ -50,22 +50,34 @@
         <span class="remote-label" id="remoteLabel">Controls</span>
         
         <button type="button" id="btnCloseBook" class="remote-btn">Back to shelf</button>
-        <button type="button" id="btnPrevPage" class="remote-btn">Previous page</button>
-        <button type="button" id="btnNextPage" class="remote-btn">Next page</button>
         <button type="button" id="btnReturnTOC" class="remote-btn">Index</button>
-        <button type="button" id="btnJustLetMe" class="remote-btn">Show photos</button>
+
+        <div class="page-turn-row">
+          <button type="button" id="btnPrevPage" class="remote-btn remote-icon" aria-label="Previous page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" id="btnNextPage" class="remote-btn remote-icon" aria-label="Next page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
         
         <div class="remote-divider"></div>
         
         <div class="density-control-wrapper">
-          <button type="button" id="btnDensityToggle" class="remote-btn" aria-expanded="false" aria-controls="densitySelectorBox" aria-label="Photos per page, currently 4. Activate to change.">
-            Per page: <span id="densityDisplay">4</span>
+          <button type="button" id="btnDensityToggle" class="remote-btn remote-icon" aria-expanded="false" aria-controls="densitySelectorBox" aria-haspopup="menu" aria-label="Photos per page, currently 4. Activate to change.">
+            <svg class="stack-icon" viewBox="0 0 36 36" aria-hidden="true">
+              <rect x="10" y="8" width="16" height="20" rx="1.4" transform="rotate(-18 18 18)" fill="#fffaf2" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="10" y="8" width="16" height="20" rx="1.4" transform="rotate(16 18 18)" fill="#f3efe2" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="10" y="9" width="16" height="20" rx="1.4" fill="#fff" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+            <span id="densityDisplay" class="visually-hidden">4</span>
           </button>
-          <div id="densitySelectorBox" class="density-dropdown" role="menu" aria-label="Photos per page">
-            <button type="button" class="density-opt" data-val="1">1 per page</button>
-            <button type="button" class="density-opt" data-val="2">2 per page</button>
-            <button type="button" class="density-opt" data-val="4">4 per page</button>
-            <button type="button" class="density-opt" data-val="8">8 per page</button>
+          <div id="densitySelectorBox" class="density-dropdown" role="menu" aria-labelledby="densityMenuLabel">
+            <p id="densityMenuLabel" class="density-menu-label">Photos per page</p>
+            <button type="button" class="density-opt" data-val="1">1</button>
+            <button type="button" class="density-opt" data-val="2">2</button>
+            <button type="button" class="density-opt" data-val="4">4</button>
+            <button type="button" class="density-opt" data-val="8">8</button>
           </div>
         </div>
       </div>
